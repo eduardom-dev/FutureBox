@@ -10,12 +10,13 @@
     "demo": "vite --mode demo"
   },
   "dependencies": {
-    "lucide-react": "0.552.0",
-    "react": "19.2.9",
-    "react-dom": "19.2.9",
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource-variable/fraunces": "5.3.2",
-    "@fontsource/caveat": "5.3.1"
+    "@fontsource/caveat": "5.3.1",
+    "@supabase/supabase-js": "2.120.1",
+    "lucide-react": "0.552.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
   },
   "devDependencies": {
     "vite": "7.3.8"

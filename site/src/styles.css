@@ -832,3 +832,164 @@ legend {
     animation: none !important;
   }
 }
+.center {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 24px;
+  margin: 12vh auto;
+  padding: 32px;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.email {
+  max-width: 36vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  color: var(--muted);
+}
+.authWrap {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 6%;
+  align-items: center;
+  min-height: calc(100dvh - 100px);
+  padding-block: 34px;
+}
+.authArt {
+  background: linear-gradient(140deg, #efeafd, #e2ddfc);
+  position: relative;
+  border-radius: 32px;
+  overflow: hidden;
+  text-align: center;
+  isolation: isolate;
+  padding: 58px 16px 66px;
+}
+.authArt .art {
+  width: 90%;
+  position: relative;
+  top: auto;
+  right: auto;
+  transform: none;
+  margin: 0 auto 34px;
+}
+.authArt h1 {
+  font-size: clamp(36px, 4.1vw, 56px);
+}
+.authArt p {
+  color: #504969;
+  margin: 16px 0 0;
+  line-height: 1.48;
+}
+.authPanel {
+  width: 100%;
+  max-width: 398px;
+  justify-self: center;
+}
+.authPanel h2 {
+  font-size: clamp(32px, 3.3vw, 42px);
+}
+.authPanel .subhead {
+  margin: 12px 0 30px;
+  color: var(--muted);
+}
+.authPanel input {
+  padding: 14px;
+  background: #fff;
+}
+.authPanel .password {
+  position: relative;
+}
+.password input {
+  padding-right: 48px;
+}
+.password .icon {
+  position: absolute;
+  bottom: 6px;
+  right: 7px;
+  color: #68647d;
+}
+.authPanel .primary {
+  margin-top: 4px;
+  padding-block: 16px;
+}
+.switch {
+  font-size: 15px;
+  margin-top: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+.textLink {
+  font-weight: 700;
+  color: var(--purple);
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+@media (max-width: 800px) {
+  .authWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 22px 0 36px;
+    min-height: 0;
+    max-width: 475px;
+  }
+  .authArt {
+    width: 100%;
+    padding: 32px 5%;
+    text-align: left;
+    border-radius: 22px;
+  }
+  .authArt .art {
+    width: 41%;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: 0;
+    margin: 0;
+  }
+  .authArt h1 {
+    font-size: clamp(23px, 6.7vw, 34px);
+  }
+  .authArt p {
+    max-width: 55%;
+    font-size: 14px;
+    margin: 9px 0 0;
+  }
+  .authPanel {
+    max-width: 94%;
+  }
+  .authPanel .subhead {
+    margin: 8px 0 20px;
+  }
+}
+@media (max-width: 620px) {
+  .account {
+    gap: 6px;
+  }
+  .account button span {
+    display: none;
+  }
+  .account button {
+    padding: 10px;
+  }
+  .email {
+    max-width: 34vw;
+    font-size: 12px;
+  }
+  .brand {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 370px) {
+  .email {
+    max-width: 29vw;
+  }
+}

@@ -40,3 +40,10 @@ test("missing routes respond with JSON", async () => {
   assert.equal(r.status, 404);
   assert.equal((await r.json()).error, "Route not found.");
 });
+
+test("letters need a session before the route runs", async () => {
+  const response = await fetch(base + "/letters");
+  assert.equal(response.status, 401);
+  assert.match((await response.json()).error, /sign in/i);
+  assert.match(response.headers.get("cache-control"), /no-store/);
+});
