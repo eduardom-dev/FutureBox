@@ -6,7 +6,7 @@ export function makeSample() {
     [
       "A little reminder",
       "peach",
-      -45,
+      -1,
       -1,
       false,
       "I hope you remember to celebrate the small things, too. The early train you caught, the class you finished, the text you sent just to say hi. They all count.\n\nTake a walk today. Leave your headphones at home.",
@@ -70,6 +70,15 @@ export function makeSample() {
       };
       rows = [letter, ...rows];
       return metadata(letter);
+    },
+    async edit(id, cover) {
+      const letter = rows.find((row) => row.id === id);
+      Object.assign(letter, cover);
+      return metadata(letter);
+    },
+    async remove(id) {
+      rows = rows.filter((row) => row.id !== id);
+      return { id };
     },
     async open(id) {
       const letter = rows.find((row) => row.id === id);

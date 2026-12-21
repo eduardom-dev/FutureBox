@@ -23,6 +23,8 @@ export function connectMailbox(token) {
   }
   return {
     list: () => call(""),
+    edit: (id, cover) => call("/" + id, "PATCH", cover),
+    remove: (id) => call("/" + id, "DELETE"),
     create: (input) => call("", "POST", input),
     open: (id) => call("/" + id + "/open", "POST"),
   };

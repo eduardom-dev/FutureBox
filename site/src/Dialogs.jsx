@@ -188,3 +188,50 @@ export function Reader({ letter, now, open, busy, error }) {
     </div>
   );
 }
+
+export function EditCover({ letter, save, busy, error }) {
+  const [title, setTitle] = useState(letter.title);
+  const [paper, setPaper] = useState(letter.paper);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        save(letter.id, { title: title.trim(), paper });
+      }}
+    >
+      <h2 id="dialog-title">Edit cover</h2>
+      <p className="hint">The message and opening time will stay the same.</p>
+      <Cover {...{ title, setTitle, paper, setPaper }} />
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="primary" disabled={busy || !title.trim()}>
+        {busy ? "Saving…" : "Save changes"}
+      </button>
+    </form>
+  );
+}
+
+export function ConfirmDelete({ letter, remove, close, busy, error }) {
+  return (
+    <div className="confirm">
+      <h2 id="dialog-title">Delete this letter?</h2>
+      <p>“{letter.title}” and its message will be permanently removed. This can’t be undone.</p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <div>
+        <button className="secondary" onClick={close} disabled={busy}>
+          Cancel
+        </button>
+        <button className="primary danger" onClick={() => remove(letter.id)} disabled={busy}>
+          {busy ? "Deleting…" : "Delete letter"}
+        </button>
+      </div>
+    </div>
+  );
+}

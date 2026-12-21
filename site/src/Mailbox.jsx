@@ -1,40 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { ArrowUpRight, Clock3, PenLine, LockKeyhole, MailOpen, Mail, RefreshCw } from "lucide-react";
-import { Brand, Envelope, Stamp } from "./Art";
-import { Dialog, Composer, Reader } from "./Dialogs";
-import { statusOf, dateText, countdown } from "./time";
-
-function LetterCard({ letter, now, view }) {
-  const status = statusOf(letter, now);
-  const Icon = { Ready: Mail, Opened: MailOpen, Sealed: LockKeyhole }[status];
-  const locked = status === "Sealed";
-  return (
-    <button className={`letter ${letter.paper}`} onClick={() => view(letter)}>
-      <div className="cardTop">
-        <span className={`status ${status}`}>
-          <Icon size={13} strokeWidth={2.2} />
-          {status}
-        </span>
-        <Stamp paper={letter.paper} />
-      </div>
-      <h3>{letter.title}</h3>
-      <p>Written {dateText(letter.created_at)}</p>
-      <div className="cardBottom">
-        {locked ? (
-          <>
-            <Clock3 size={16} />
-            Opens in {countdown(letter.unlock_at, now)}
-          </>
-        ) : status === "Ready" ? (
-          "Open letter"
-        ) : (
-          "Read again"
-        )}
-        <ArrowUpRight size={18} />
-      </div>
-    </button>
-  );
-}
+import { PenLine, Mail, RefreshCw } from "lucide-react";
+import { Brand, Envelope } from "./Art";
+import { Dialog, Composer, Reader, EditCover, ConfirmDelete } from "./Dialogs";
+import { statusOf, dateText } from "./time";
+import LetterLibrary from "./LetterLibrary";
 
 export default function Mailbox({ box, account, demo = false }) {
   const [letters, setLetters] = useState([]);
@@ -42,6 +11,7 @@ export default function Mailbox({ box, account, demo = false }) {
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState("");
   const [refresh, setRefresh] = useState(0);
+  const [resetFilters, setResetFilters] = useState(0);
   const [modal, setModal] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -102,6 +72,7 @@ export default function Mailbox({ box, account, demo = false }) {
       const row = await box.create(input);
       setLetters((old) => [row, ...old]);
       show(null);
+      setResetFilters((n) => n + 1);
       setNotice("Letter sealed until " + dateText(row.unlock_at, true) + ".");
     });
   }
@@ -115,6 +86,23 @@ export default function Mailbox({ box, account, demo = false }) {
   function view(letter) {
     show({ type: "view", letter });
     if (statusOf(letter, now) !== "Sealed") open(letter);
+  }
+
+  function edit(id, cover) {
+    run(async () => {
+      const saved = await box.edit(id, cover);
+      setLetters((rows) => rows.map((row) => (row.id === id ? saved : row)));
+      show(null);
+      setNotice("Cover updated.");
+    });
+  }
+  function remove(id) {
+    run(async () => {
+      await box.remove(id);
+      setLetters((rows) => rows.filter((row) => row.id !== id));
+      show(null);
+      setNotice("Letter deleted.");
+    });
   }
 
   const dialogProps = { busy, error };
@@ -145,9 +133,7 @@ export default function Mailbox({ box, account, demo = false }) {
           <Envelope />
         </section>
         <section aria-label="My letters" className="library">
-          <div className="sectionTitle">
-            <h2>My letters</h2>
-          </div>
+          {(loading || failure || !letters.length) && <h2>My letters</h2>}
           {loading ? (
             <p className="empty" role="status">
               Opening your mailbox…
@@ -167,11 +153,7 @@ export default function Mailbox({ box, account, demo = false }) {
               <p>Choose “Write a letter” to leave yourself a note.</p>
             </div>
           ) : (
-            <div className="cards">
-              {letters.map((letter) => (
-                <LetterCard key={letter.id} {...{ letter, now, view }} />
-              ))}
-            </div>
+            <LetterLibrary key={resetFilters} {...{ letters, now, view, show }} />
           )}
         </section>
       </main>
@@ -189,6 +171,15 @@ export default function Mailbox({ box, account, demo = false }) {
         <Dialog close={() => show(null)} busy={busy}>
           {modal.type === "compose" && <Composer {...{ now, save, ...dialogProps }} />}
           {modal.type === "view" && <Reader letter={modal.letter} {...{ now, open, ...dialogProps }} />}
+          {modal.type === "edit" && <EditCover letter={modal.letter} save={edit} {...dialogProps} />}
+          {modal.type === "delete" && (
+            <ConfirmDelete
+              letter={modal.letter}
+              remove={remove}
+              close={() => show(null)}
+              {...dialogProps}
+            />
+          )}
         </Dialog>
       )}
     </>

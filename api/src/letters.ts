@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { ApiError } from "./http.js";
-import { parseId, parseLetter } from "./validation.js";
+import { parseId, parseLetter, parseCover, readFields } from "./validation.js";
 
 const letters = Router();
 const columns = "id, title, paper, created_at, unlock_at, opened";
@@ -60,6 +60,39 @@ letters.post("/:id/open", async (req, res) => {
   if (result.error) throw result.error;
   if (!result.data) throw new ApiError(404, "Letter not found.");
   res.json({ ...result.data, message: text.data.message });
+});
+
+// The title and stamp are the only editable fields.
+letters.patch("/:id", async (req, res) => {
+  const id = parseId(req.params.id);
+  const { db, userId } = res.locals;
+  const cover = parseCover(readFields(req.body, ["title", "paper"]));
+  const { data, error } = await db
+    .from("letters")
+    .update(cover)
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select(columns)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new ApiError(404, "Letter not found.");
+  res.json(data);
+});
+
+letters.delete("/:id", async (req, res) => {
+  const id = parseId(req.params.id);
+  const { db, userId } = res.locals;
+  // ON DELETE CASCADE removes the matching text without fetching it.
+  const { data, error } = await db
+    .from("letters")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new ApiError(404, "Letter not found.");
+  res.json(data);
 });
 
 export default letters;
