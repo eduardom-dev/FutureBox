@@ -1,0 +1,27 @@
+{
+  "name": "futurebox-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch --import tsx local.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/local.js",
+    "test": "npm run build && node --test tests/api.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
+    "express": "5.2.1",
+    "cors": "2.8.6"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "@types/cors": "2.8.19"
+  }
+}
